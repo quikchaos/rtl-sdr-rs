@@ -404,7 +404,7 @@ fn serve_client(
     let mut manual_mode = config.gain.is_some();
     let mut last_gain = config
         .gain
-        .unwrap_or_else(|| gain_values.get(0).copied().unwrap_or(0));
+        .unwrap_or_else(|| gain_values.first().copied().unwrap_or(0));
 
     loop {
         if connection_stop.load(Ordering::Relaxed) || global_shutdown.load(Ordering::Relaxed) {
