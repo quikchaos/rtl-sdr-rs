@@ -9,7 +9,6 @@
 //! cargo run --example simple_fm | play -r 32k -t raw -e s -b 16 -c 1 -V1 -
 
 use core::alloc::Layout;
-use ctrlc;
 use log::info;
 use num_complex::Complex;
 use rtl_sdr_rs::{error::Result, DeviceId, RtlSdr, DEFAULT_BUF_LENGTH};
@@ -75,7 +74,7 @@ fn main() {
                 break;
             }
             // Read chunk of file  data into buf
-            let n = f.read(&mut buf[..]).expect("failed to read");
+            let _n = f.read(&mut buf[..]).expect("failed to read");
             // Demodulate data from file
             let result = demod.demodulate(buf.to_vec());
             // Output resulting audio data to stdout
@@ -124,7 +123,7 @@ fn receive(shutdown: &AtomicBool, radio_config: RadioConfig, tx: Sender<Vec<u8>>
             break;
         }
         // Send received data through the channel to the processor thread
-        tx.send(buf.to_vec());
+        let _ = tx.send(buf.to_vec());
     }
     // Shut down the device and exit
     info!("Close");
@@ -200,15 +199,15 @@ fn optimal_settings(freq: u32, rate: u32) -> (RadioConfig, DemodConfig) {
     }
     (
         RadioConfig {
-            capture_freq: capture_freq,
-            capture_rate: capture_rate,
+            capture_freq,
+            capture_rate,
         },
         DemodConfig {
             rate_in: SAMPLE_RATE,
             rate_out: SAMPLE_RATE,
             rate_resample: RATE_RESAMPLE,
-            downsample: downsample,
-            output_scale: output_scale,
+            downsample,
+            output_scale,
         },
     )
 }
@@ -242,7 +241,7 @@ struct Demod {
 impl Demod {
     fn new(config: DemodConfig) -> Self {
         Demod {
-            config: config,
+            config,
             prev_index: 0,
             now_lpr: 0,
             prev_lpr_index: 0,
@@ -264,8 +263,7 @@ impl Demod {
         let demodulated = self.fm_demod(lowpassed);
 
         // Resample and return result
-        let output = self.low_pass_real(demodulated);
-        output
+        self.low_pass_real(demodulated)
     }
 
     /// Performs a 90-degree rotation in the complex plane on a vector of bytes
@@ -336,8 +334,8 @@ impl Demod {
     /// Applies a low-pass filter on a vector of complex values
     fn low_pass_complex(&mut self, buf: Vec<Complex<i32>>) -> Vec<Complex<i32>> {
         let mut res = vec![];
-        for orig in 0..buf.len() {
-            self.lp_now += buf[orig];
+        for sample in buf {
+            self.lp_now += sample;
 
             self.prev_index += 1;
             if self.prev_index < self.config.downsample as usize {
@@ -392,16 +390,16 @@ impl Demod {
         if yabs < 0 {
             yabs = -yabs;
         }
-        let angle;
-        if x >= 0 {
-            angle = pi4 - (pi4 as i64 * (x - yabs) as i64) as i32 / (x + yabs);
+        let angle = if x >= 0 {
+            pi4 - (pi4 as i64 * (x - yabs) as i64) as i32 / (x + yabs)
         } else {
-            angle = pi34 - (pi4 as i64 * (x + yabs) as i64) as i32 / (yabs - x);
-        }
+            pi34 - (pi4 as i64 * (x + yabs) as i64) as i32 / (yabs - x)
+        };
         if y < 0 {
-            return -angle;
+            -angle
+        } else {
+            angle
         }
-        return angle;
     }
 
     /// Applies a low-pass filter to a vector of real-valued data
@@ -433,8 +431,8 @@ fn output(buf: Vec<i16>) {
     let slice_u8: &[u8] = unsafe {
         slice::from_raw_parts(buf.as_ptr() as *const u8, buf.len() * mem::size_of::<i16>())
     };
-    out.write_all(slice_u8);
-    out.flush();
+    let _ = out.write_all(slice_u8);
+    let _ = out.flush();
 }
 
 /// Convert a vector of i16 complex components (real and imaginary) to a vector of i32 Complex values

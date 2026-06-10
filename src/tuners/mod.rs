@@ -13,6 +13,8 @@ pub const KNOWN_TUNERS: [TunerInfo; 2] = [r82xx::R820T_TUNER_INFO, r82xx::R828D_
 
 pub struct TunerInfo {
     pub id: &'static str,
+    // mirrors librtlsdr's tuner name field; carried in the static tuner tables but not read, kept for fork parity
+    #[allow(dead_code)]
     pub name: &'static str,
     pub i2c_addr: u8,
     pub check_addr: u8,

@@ -13,7 +13,6 @@
 /// If neither option is specified, the program will print an error and exit.
 ///
 /// The program lists all detected devices at startup, showing their index, manufacturer, product, and serial number.
-use ctrlc;
 use rtl_sdr_rs::{error::Result, DeviceDescriptors, DeviceId, RtlSdr, DEFAULT_BUF_LENGTH};
 use std::collections::HashMap;
 use std::env;

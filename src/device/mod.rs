@@ -4,6 +4,8 @@
 
 pub mod constants;
 pub use constants::*;
+// the real USB-backed handle is unused in test builds (the mock replaces it below); compile it only for non-test builds
+#[cfg(not(test))]
 pub mod device_handle;
 #[cfg(test)]
 mod mock_device_handle;

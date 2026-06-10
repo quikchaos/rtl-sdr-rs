@@ -40,6 +40,8 @@ pub struct RtlSdr {
     corr: i32, // PPM
     force_bt: bool,
     force_ds: bool,
+    // mirrors librtlsdr's rtlsdr_dev.fir state; populated but not yet read back, kept for fork parity
+    #[allow(dead_code)]
     fir: [i32; FIR_LEN],
 }
 
@@ -550,6 +552,8 @@ impl RtlSdr {
             tmp[8 + i * 3 / 2 + 2] = val1 as u8;
         }
 
+        // index drives the demod register offset (0x1c + i), not just tmp[i]; kept as a range loop for fork parity with librtlsdr's set_fir
+        #[allow(clippy::needless_range_loop)]
         for i in 0..TMP_LEN {
             self.handle
                 .demod_write_reg(1, 0x1c + i as u16, tmp[i] as u16, 1)?;

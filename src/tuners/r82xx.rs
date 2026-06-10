@@ -267,6 +267,8 @@ const FREQ_RANGES: [FreqRange; 21] = [
 ];
 
 #[allow(dead_code)]
+// names mirror librtlsdr's enum r82xx_tuner_type (TUNER_RADIO/TUNER_ANALOG_TV/TUNER_DIGITAL_TV); kept verbatim for fork parity with the C reference
+#[allow(clippy::enum_variant_names)]
 enum TunerType {
     TunerRadio,
     TunerAnalogTv,
