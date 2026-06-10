@@ -1,0 +1,40 @@
+stages:
+  - check
+  - test
+
+default:
+  tags:
+    - meridian
+
+variables:
+  CARGO_HOME: ${CI_PROJECT_DIR}/.cargo
+  CARGO_NET_GIT_FETCH_WITH_CLI: "true"
+
+cache:
+  key: ${CI_COMMIT_REF_SLUG}
+  paths:
+    - .cargo/registry
+    - .cargo/git
+
+before_script:
+  - echo '[url "https://gitlab-ci-token:'$CI_JOB_TOKEN'@gitlab.com/"]' > /tmp/.gitconfig-ci-$CI_JOB_ID && echo '  insteadOf = https://gitlab.com/' >> /tmp/.gitconfig-ci-$CI_JOB_ID && export GIT_CONFIG_GLOBAL=/tmp/.gitconfig-ci-$CI_JOB_ID
+  - rm -rf .cargo/registry/src .cargo/git
+
+clippy:
+  stage: check
+  script:
+    - rustup component add clippy
+    - cargo clippy --all-targets -- -D warnings
+
+test:
+  stage: test
+  script:
+    - cargo test
+
+check-arm64:
+  stage: check
+  tags:
+    - arm64
+  script:
+    - cargo check
+  allow_failure: true
