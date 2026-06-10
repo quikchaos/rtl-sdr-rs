@@ -266,7 +266,9 @@ const FREQ_RANGES: [FreqRange; 21] = [
     },
 ];
 
-#[allow(dead_code)]
+// Variant names mirror the upstream librtlsdr C enum (TUNER_RADIO etc.);
+// renaming would break diffability with the C fork this crate tracks.
+#[allow(dead_code, clippy::enum_variant_names)]
 enum TunerType {
     TunerRadio,
     TunerAnalogTv,
