@@ -5,6 +5,14 @@ stages:
 default:
   tags:
     - meridian
+  # R13 - self-heal shared-runner transient failures (rustc vanishing from the
+  # cargo target dir, cache-restore races, 5xx). max:2 so real failures surface.
+  retry:
+    max: 2
+    when:
+      - runner_system_failure
+      - stuck_or_timeout_failure
+      - script_failure
 
 variables:
   CARGO_HOME: ${CI_PROJECT_DIR}/.cargo
