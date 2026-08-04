@@ -1,6 +1,15 @@
 # RTL-SDR
 An RTL-SDR library written in Rust!
 
+## Fork Status
+
+This is the [quikchaos fork](https://github.com/quikchaos/rtl-sdr-rs) of [ccostes/rtl-sdr-rs](https://github.com/ccostes/rtl-sdr-rs), used as the USB device layer for the DH81 SDR crates (which consume it as a git dependency). It diverged after upstream v0.3.1 with:
+
+- An async read API (`RtlSdr::into_async_reader` returning an `AsyncReadHandle`, plus `AsyncReadControlHandle` for tune/gain/stop control from another thread), from [xoolive](https://github.com/xoolive/rtl-sdr-rs)'s async-transfer work, reimplemented on `rusb`
+- A GitLab CI gate (clippy `-D warnings` + tests), clippy cleanups, and a `deny.toml` for `cargo deny`
+
+The rest of this readme is upstream documentation and still applies to the fork. This fork does not have a GitHub issue tracker: report fork-specific problems (async read API, CI, packaging) to [admin@quikchaos.com](mailto:admin@quikchaos.com) or open a pull request on the fork. Issues with the underlying library belong on the [upstream Issues page](https://github.com/ccostes/rtl-sdr-rs/issues).
+
 ## What is RTL-SDR?
 RTL-SDR is a family of low-cost (~$30) USB software-defined radio (SDR) receivers that can tune a wide range of frequencies which are then processed in software (thus the 'software' in SDR).
 
@@ -126,7 +135,7 @@ This library includes the RTL-SDR Blog [modifications](https://github.com/rtlsdr
     - Notch filter control based on frequency
 
 ## Contributing
-Contributions to this project are welcome! Check out the [Issues page](https://github.com/ccostes/rtl-sdr-rs/issues) to see what's on the roadmap that you could help with, or open a new Issue.
+Contributions to this project are welcome! For the library's general roadmap, check out the upstream [Issues page](https://github.com/ccostes/rtl-sdr-rs/issues) or open a new Issue there. For fork-specific issues, see the Fork Status section above: email [admin@quikchaos.com](mailto:admin@quikchaos.com) or open a pull request on the fork.
 
 ## Acknowledgments
 This library originated as a port of the [Osmocom rtl-sdr library](https://osmocom.org/projects/rtl-sdr/wiki), with modifications from the [RTL-SDR Blog fork](https://github.com/rtlsdrblog/rtl-sdr-blog).
